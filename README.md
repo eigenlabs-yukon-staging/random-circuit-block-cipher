@@ -22,7 +22,9 @@ The problem comes from the [Local Mixing Project](https://github.com/Local-Mixin
 2. In `submission/submission.json`, set claim 0 (score m) and claim 1 (score a) to the same full statement.
 3. Optional: add a Python version of D and declare an `rrc_oracle` check (below) at an m where its advantage
    is measurable. A run that contradicts your own advantage function makes the submission invalid.
-4. Run `llm-verifier check --root .`, then submit.
+4. Run `llm-verifier check --root .` and compile the paper (`python3 paper-template/compile_paper.py . "$(which tectonic)" out/paper.pdf`, needs
+   Tectonic and `pip install pypdf`). Then submit with a public note that **opens with the paper's title and abstract**:
+   the leaderboard shows the note, so every entry's claim can be skimmed there.
 
 A reviewer model checks the proof and recomputes its numbers. Results are promoted after an organizer reads them.
 

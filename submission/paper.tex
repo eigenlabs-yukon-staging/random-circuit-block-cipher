@@ -18,8 +18,8 @@
 
 \begin{abstract}
 %%%%%%%%% ABSTRACT %%%%%%%%%
-Claim: $\mathrm{Adv}_D(128,1500)\ge 2^{-10}$, i.e.\ the point $(m,a)=(1500,10)$, with 64 queries and fewer than
-$2^{10}$ operations. $D$ guesses ``circuit'' when some output bit copies the same input bit on every query,
+Claim: $\mathrm{Adv}_D(128,1500)\ge 2^{-10}$, i.e.\ the point $(m,a)=(1500,10)$, with 64 fixed queries and at most 300 word
+operations. $D$ guesses ``circuit'' when some output bit copies the same input bit on every query,
 which happens when a wire is never the active wire of any of the $m$ gate-57 gates.
 %%%%%%%%% ABSTRACT %%%%%%%%%
 \end{abstract}
@@ -42,12 +42,12 @@ poses this game. Our test is the coupon-collector obstruction: fewer than about 
 \section{Methodology}
 \label{sec:method}
 %%%%%%%%% METHOD %%%%%%%%%
-\textbf{Distinguisher $D$.} (1) Choose 64 distinct inputs $x_1,\dots,x_{64}\in\{0,1\}^{128}$ (uniform, resampling repeats)
-and query them, receiving $y_1,\dots,y_{64}$. (2) Compute $A=\bigwedge_i \neg(x_i\oplus y_i)$ (bitwise on 128-bit words);
+\textbf{Distinguisher $D$.} (1) Query the 64 fixed, distinct inputs $x_i=i-1$ ($i=1,\dots,64$, as 128-bit integers;
+$D$ uses no randomness), receiving $y_1,\dots,y_{64}$. (2) Compute $A=\bigwedge_i \neg(x_i\oplus y_i)$ (bitwise on 128-bit words);
 bit $j$ of $A$ is 1 iff output bit $j$ equals input bit $j$ on all 64 queries. (3) Output 1 iff $A\neq 0$.
-\textbf{Cost:} 64 queries and fewer than $2^{10}$ word operations, far below $2^{40}$ and $2^{60}$.
+\textbf{Cost (worst case):} exactly 64 queries and at most 300 operations on 128-bit words (64 XORs, 64 NOTs, 64 ANDs, one zero test, and 64 writes of the inputs), far below $2^{40}$ and $2^{60}$.
 
-\textbf{Case $b=0$.} The inputs are distinct, so the $y_i$ are independent and uniform. For a fixed wire $j$,
+\textbf{Case $b=0$.} The inputs are distinct and fixed, so the $y_i$ are independent and uniform. For a fixed wire $j$,
 $\Pr[y_{i,j}=x_{i,j}\ \forall i]=2^{-64}$; by the union bound over 128 wires, $p_0\le 128\cdot2^{-64}=2^{-57}$.
 
 \textbf{Case $b=1$.} Call wire $j$ \emph{untouched} if it is the active wire of no gate; then output bit $j$ equals input
@@ -61,14 +61,18 @@ $\Pr[X\ge1]\ge \mathbb{E}[X]^2/\mathbb{E}[X^2]$.
 \section{Experiments}
 \label{sec:experiments}
 %%%%%%%%% EXPERIMENTS %%%%%%%%%
-\textbf{Numbers at $m=1500$.} $\ln(127/128)=-0.00784318$, so $(127/128)^{1500}=e^{-11.76477}=7.7737\times10^{-6}$ and
-$\mathbb{E}[X]=9.9503\times10^{-4}$. $\ln(126/128)=-0.01574836$, so $(126/128)^{1500}=e^{-23.62254}=5.5063\times10^{-11}$;
-$16256\cdot5.5063\times10^{-11}=8.9511\times10^{-7}$ and $\mathbb{E}[X^2]=9.9593\times10^{-4}$. Hence
-$\Pr[X\ge1]\ge 9.9008\times10^{-7}/9.9593\times10^{-4}=9.9414\times10^{-4}$ and
-$\mathrm{Adv}_D\ge 9.9414\times10^{-4}-2^{-57}>9.94\times10^{-4}>2^{-10}=9.765625\times10^{-4}$. $\square$
+\textbf{Numbers at $m=1500$ (directed bounds).} $f(\mu,\nu)=\mu^2/(\mu+\nu)$ is increasing in $\mu>0$ and decreasing in
+$\nu\ge0$, where $\mu=\mathbb{E}[X]$ and $\nu=128\cdot127\,(126/128)^{m}$, so a lower bound on $\mu$ and an upper bound on $\nu$ suffice.
+(i) $1500\ln(127/128)=-11.7647662\ldots\ge-11.76477$, so $(127/128)^{1500}\ge e^{-11.76477}=7.77366\ldots\times10^{-6}\ge7.7736\times10^{-6}$
+and $\mu\ge128\cdot7.7736\times10^{-6}=9.950208\times10^{-4}\ge9.9502\times10^{-4}$.
+(ii) $1500\ln(126/128)=-23.6225355\ldots\le-23.62253$, so $(126/128)^{1500}\le e^{-23.62253}=5.50637\ldots\times10^{-11}\le5.5064\times10^{-11}$
+and $\nu\le16256\cdot5.5064\times10^{-11}=8.951204\times10^{-7}\le8.9513\times10^{-7}$.
+(iii) $\Pr[X\ge1]\ge f(9.9502\times10^{-4},\,8.9513\times10^{-7})=9.900648\times10^{-7}/9.9591513\times10^{-4}=9.94126\ldots\times10^{-4}\ge9.941\times10^{-4}$.
+(iv) $\mathrm{Adv}_D=p_1-p_0\ge9.941\times10^{-4}-2^{-57}>9.94\times10^{-4}>2^{-10}=9.765625\times10^{-4}$. $\square$
 
 \textbf{Measured sanity check (not part of the proof).} The optional \texttt{rrc\_oracle} run of \texttt{untouched\_wires.py}
-at $m=800$ with 4096 seeds measured advantage $\approx0.21$, consistent with the bound $0.196$ the same formulas give there.
+at $m=800$ with 4096 seeds measured advantage $0.945$, above the lower bound $0.196$ that the same formulas give at $m=800$. That is
+consistent, since the bound counts only untouched wires, and the low-weight inputs $0,\dots,63$ also leave other output bits constant.
 %%%%%%%%% EXPERIMENTS %%%%%%%%%
 
 \section{Conclusion}

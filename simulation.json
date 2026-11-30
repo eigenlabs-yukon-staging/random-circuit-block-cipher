@@ -21,7 +21,7 @@
     "judgment": {
       "valid": true,
       "scores": null,
-      "reason": "The untouched-wire distinguisher is fully specified; p_0 <= 2^-57 by the union bound over wires for distinct queries; p_1 >= Pr[X >= 1] >= E[X]^2/E[X^2] with E[X] = 128(127/128)^1500 = 9.9503e-4 and E[X^2] = 9.9593e-4, giving Adv >= 9.94e-4 >= 2^-10. The rrc_oracle run at m = 800 is consistent with the advantage function there (bound about 0.196). The verifier derives gates = 1500 and advantage_bits = 10 from the claims.",
+      "reason": "D queries 64 fixed distinct inputs and uses at most 300 word operations in the worst case. p_0 <= 2^-57 by the union bound over wires; p_1 >= Pr[X >= 1] >= mu^2/(mu+nu) with directed bounds mu >= 9.9502e-4 and nu <= 8.9513e-7, giving Adv >= 9.941e-4 - 2^-57 > 2^-10. The rrc_oracle run at m = 800 is consistent with the lower bound there.",
       "evidence_refs": [
         "source:paper.tex",
         "run:initial:0"

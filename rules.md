@@ -79,7 +79,11 @@ Both claims cite `paper.tex`. The paper must contain:
    Pr[D → 1 | b = 0], with D as a subroutine of the game above.
 3. **A complete proof** that the bound holds and gives Adv_D(128, m) ≥ 2^(−a), with every numerical
    step shown so that a reader can recompute it.
-4. **The query and time counts**, with justification.
+4. **The query and time counts**, with justification. Both are worst-case bounds over all of D's coins, not
+   expected values. Numerical bounds must be rounded in the direction that keeps the inequality true.
+
+When you submit, the public note (`yukon submit --note-file`) must open with the paper's title and abstract,
+verbatim. The leaderboard shows the note. Organizers check this before promoting a result.
 
 ## Score: a Pareto frontier
 
