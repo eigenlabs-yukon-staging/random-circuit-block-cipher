@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "name": "random-circuit-block-cipher",
+  "tracks": [
+    {
+      "name": "proved-advantage",
+      "description": "Prove a distinguisher's advantage against random reversible circuits (n = 128 wires, gate-57 Toffoli gates) in the real-or-random block-cipher game. Each submission declares a point (m, a): the distinguisher, using at most 2^40 queries and 2^60 time, provably has advantage at least 2^-a against m-gate circuits. Pareto frontier: more gates m is better, fewer advantage bits a is better.",
+      "category": "cryptography",
+      "mode": "pareto",
+      "promotionMode": "manual",
+      "direction": "+",
+      "objectives": [
+        {
+          "name": "gates",
+          "direction": "+"
+        },
+        {
+          "name": "advantage_bits",
+          "direction": "-"
+        }
+      ],
+      "paretoPolicies": {
+        "scoring": {
+          "version": "rrc-pareto-gates-advantage-v1"
+        },
+        "validity": {
+          "version": "rrc-proved-advantage-v1"
+        }
+      },
+      "editablePaths": [
+        "submission"
+      ],
+      "submissionAdmission": {
+        "version": 1,
+        "submissionReferencesEnabled": false
+      },
+      "setupCommand": [
+        "llm-verifier",
+        "intake",
+        "--root",
+        ".",
+        "--out",
+        ".yukon/work/intake.json"
+      ],
+      "benchmarkCommand": [
+        "llm-verifier",
+        "finalize",
+        "--intake",
+        ".yukon/work/intake.json",
+        "--initial",
+        ".yukon/work/initial.json",
+        "--initial-review",
+        ".yukon/work/review.json",
+        "--score",
+        ".yukon/score.json",
+        "--dossier",
+        ".yukon/dossier.json"
+      ],
+      "scorePath": ".yukon/score.json",
+      "maxSubmissionBytes": 1048576,
+      "runner": {
+        "provider": "github-actions",
+        "workflow": "benchmark.yml",
+        "scoreArtifactName": "benchmark-score",
+        "maxConcurrentWorkflows": 2,
+        "artifactArchive": {
+          "prefixes": [
+            "llmv-",
+            "verifier-"
+          ]
+        }
+      }
+    }
+  ]
+}

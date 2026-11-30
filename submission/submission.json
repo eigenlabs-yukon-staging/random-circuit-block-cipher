@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "Baseline: untouched-wire distinguisher, m = 1500, Adv >= 2^-10",
+  "claims": [
+    {
+      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 1500 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the untouched-wire distinguisher D specified in paper.tex makes 64 queries, runs in fewer than 2^60 elementary operations, and has Adv_D(128, 1500) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-10. Declared gates: m = 1500.",
+      "score": {
+        "numerator": "1500",
+        "denominator": "1"
+      },
+      "evidence": [
+        "paper.tex"
+      ]
+    },
+    {
+      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 1500 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the untouched-wire distinguisher D specified in paper.tex makes 64 queries, runs in fewer than 2^60 elementary operations, and has Adv_D(128, 1500) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-10. Declared advantage bits: a = 10.",
+      "score": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "evidence": [
+        "paper.tex"
+      ]
+    }
+  ],
+  "experiments": [],
+  "checks": [
+    {
+      "check": "rrc_oracle",
+      "inputs": {
+        "m": 800,
+        "seeds": 4096,
+        "source": [
+          "# Python version of the baseline distinguisher D (untouched-wire test), for the optional rrc_oracle check.",
+          "# For each seed: query 64 distinct random inputs; guess \"circuit\" (b = 1) if some wire j has",
+          "# output bit j == input bit j on all of them.",
+          "import random",
+          "",
+          "Q = 64",
+          "",
+          "",
+          "def distinguish(oracle):",
+          "    n, m = oracle.n, oracle.m",
+          "    rng = random.Random()",
+          "    for s in oracle.seeds:",
+          "        xs = set()",
+          "        while len(xs) < Q:",
+          "            xs.add(rng.getrandbits(n))",
+          "        xs = list(xs)",
+          "        ys = oracle.query_many(n, m, s, xs)",
+          "        agree = (1 << n) - 1",
+          "        for x, y in zip(xs, ys):",
+          "            agree &= ~(x ^ y)",
+          "        oracle.guess(n, m, s, 1 if agree else 0)"
+        ]
+      }
+    }
+  ]
+}

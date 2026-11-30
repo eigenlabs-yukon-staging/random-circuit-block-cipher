@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "id": "random-circuit-block-cipher",
+  "rules_path": "rules.md",
+  "review_standard": "random-circuit-block-cipher-review-v1",
+  "objectives": [
+    {
+      "name": "gates",
+      "direction": "+",
+      "unit": "gates",
+      "semantics": "The declared gate count m at n = 128 for which the submission proves Adv_D(128, m) >= 2^-a in the security game of rules.md, with at most 2^40 queries and 2^60 elementary operations. Exactly claim 0's score. Higher is better. Never inferred from prose, from a measured rrc_oracle run, or from a different m.",
+      "score_source": {
+        "claim": 0
+      },
+      "score_minimum": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "1000000",
+        "denominator": "1"
+      }
+    },
+    {
+      "name": "advantage_bits",
+      "direction": "-",
+      "unit": "bits",
+      "semantics": "The declared a such that the submission proves Adv_D(128, m) >= 2^-a at the declared m. Exactly claim 1's score. Lower is better (a larger proved advantage). At most 40.",
+      "score_source": {
+        "claim": 1
+      },
+      "score_minimum": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "40",
+        "denominator": "1"
+      }
+    }
+  ],
+  "allow_unscored": false,
+  "policies": {
+    "scoring": {
+      "version": "rrc-pareto-gates-advantage-v1"
+    },
+    "validity": {
+      "version": "rrc-proved-advantage-v1"
+    }
+  },
+  "supported_policies": {
+    "scoring": [
+      {
+        "selector": {
+          "version": "rrc-pareto-gates-advantage-v1"
+        },
+        "instructions": "Do not choose numbers. The verifier projects gates from claim 0's score and advantage_bits from claim 1's score. Accept the scores only when the submission is valid and both claims are established exactly as written. A submission is placed on the Pareto frontier of (gates higher is better, advantage_bits lower is better)."
+      }
+    ],
+    "validity": [
+      {
+        "selector": {
+          "version": "rrc-proved-advantage-v1"
+        },
+        "instructions": "Apply rules.md to the complete submission: both claims, paper.tex, references.bib, and any rrc_oracle result. Return valid only if all of the following hold. (0) The abstract of paper.tex states exactly the declared m and a (Adv_D(128, m) >= 2^-a), the query and time bounds, and in one sentence how D works; reject if it is missing or disagrees with the claims. paper.tex uses the PaperOrchestra ICLR 2025 template preamble and section structure, contains no appendix, and is plainly at most 2 pages when compiled (references included); reject a paper that clearly exceeds 2 pages or defers any part of the proof outside it. You read LaTeX source, not a PDF: say so, and judge length from the source. (1) Both claims state the same declared m (an integer >= 1) and a (0 <= a <= 40), at n = 128, for the gate-57 distribution with distinct uniform wires, the security game in rules.md with H, PRG and F ideal, at most 2^40 queries and at most 2^60 elementary operations; claim 0's score is exactly m and claim 1's score is exactly a. (2) The distinguisher D is specified completely: every query, test and threshold, precisely enough that two competent programmers would implement the same algorithm. (3) The proof gives explicit bounds on Pr[D -> 1 | b = 1] and Pr[D -> 1 | b = 0] and proves Adv_D(128, m) >= 2^-a for exactly the declared m. Check every step. Recompute every numerical value yourself, and reject if any value the conclusion depends on is wrong or not shown. Reject heuristics, simulations, appeals to experiments, unproved independence assumptions and 'it is easy to see' steps on which the bound depends. Standard named results (Chernoff, Hoeffding, union bound, second-moment method, inclusion-exclusion) may be cited without proof when their hypotheses are checked. (4) The query and time counts are justified and within the bounds. (5) If an rrc_oracle result is present, it is optional measured evidence, not proof: reject only if its passed status or measured advantage at its m clearly contradicts the submission's own advantage function at that m, allowing for the statistical margin (advantage minus advantage_lower_bound) it reports. A result whose message shows the program failed is not evidence either way. Do not give credit for a different point than the one declared; a correct proof of a weaker point does not rescue an incorrect declared point. State in the reason which steps you verified and every number you recomputed."
+      }
+    ]
+  },
+  "provider": {
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "max_completion_tokens": 32768,
+    "timeout_seconds": 1200,
+    "background": true,
+    "max_attempts": 1
+  },
+  "limits": {
+    "max_followups": 1,
+    "max_files": 64,
+    "max_file_bytes": 262144,
+    "max_submission_bytes": 1048576,
+    "max_initial_runs": 1,
+    "run_seconds": 120,
+    "initial_seconds": 120,
+    "followup_seconds": 120,
+    "total_seconds": 240,
+    "memory_mb": 1024,
+    "cpus": 2,
+    "pids": 32,
+    "max_prompt_bytes": 4194304,
+    "total_review_seconds": 2400
+  },
+  "checkers": [
+    {
+      "id": "rrc_oracle",
+      "description": "Optional measured evidence. Runs a submitted Python distinguisher (stdlib only, defining distinguish(oracle)) in an isolated child process against the real-or-random security game at n = 128 and the given m, for T seeds, with a fresh secret key drawn from os.urandom that the child cannot read. Reports correct guesses, advantage = 2*correct/T - 1 and a one-sided Hoeffding lower bound at confidence 1 - 2^-20; passed means that lower bound is > 0. It does not prove any bound and never sets a score.",
+      "source": "checkers/rrc_oracle.py",
+      "files": [
+        "checkers/rrc_oracle.py"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "m": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "seeds": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 4096
+          },
+          "source": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        },
+        "required": [
+          "m",
+          "seeds",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 128
+          },
+          "m": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "seeds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "answered": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "queries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50000000
+          },
+          "advantage": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "advantage_lower_bound": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "gates": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "passed",
+          "n",
+          "m",
+          "seeds",
+          "answered",
+          "correct",
+          "queries",
+          "advantage",
+          "advantage_lower_bound",
+          "gates",
+          "seconds",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "required_for_score": false
+    }
+  ]
+}

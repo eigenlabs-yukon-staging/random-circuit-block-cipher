@@ -1,0 +1,86 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2025_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+
+%%%%%%%%% TITLE - PLEASE UPDATE TITLE HERE
+\title{An Untouched-Wire Distinguisher for 1500-Gate Random Reversible Circuits}
+
+\author{Random-Circuit Block Cipher baseline}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+%%%%%%%%% ABSTRACT %%%%%%%%%
+Claim: $\mathrm{Adv}_D(128,1500)\ge 2^{-10}$, i.e.\ the point $(m,a)=(1500,10)$, with 64 queries and fewer than
+$2^{10}$ operations. $D$ guesses ``circuit'' when some output bit copies the same input bit on every query,
+which happens when a wire is never the active wire of any of the $m$ gate-57 gates.
+%%%%%%%%% ABSTRACT %%%%%%%%%
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+%%%%%%%%% INTRODUCTION %%%%%%%%%
+A gate-57 gate on wires $(a,b,c)$ sets $w_a \leftarrow w_a \oplus (w_b \vee \neg w_c)$; only the active wire $a$ changes.
+In the game of \texttt{rules.md}, the challenger answers queries with a random $m$-gate circuit $C$ ($b=1$) or a random
+function $F$ ($b=0$); $\mathrm{Adv}_D=\Pr[D\to1\mid b=1]-\Pr[D\to1\mid b=0]$. We exploit wires that no gate ever writes.
+%%%%%%%%% INTRODUCTION %%%%%%%%%
+
+\section{Related Work}
+\label{sec:related_work}
+%%%%%%%%% RELATED WORK %%%%%%%%%
+\citet{gowers1996} conjectured that random reversible circuits are pseudorandom permutations; the Local Mixing Project
+poses this game. Our test is the coupon-collector obstruction: fewer than about $n\ln n$ gates leave some wire unwritten.
+%%%%%%%%% RELATED WORK %%%%%%%%%
+
+\section{Methodology}
+\label{sec:method}
+%%%%%%%%% METHOD %%%%%%%%%
+\textbf{Distinguisher $D$.} (1) Choose 64 distinct inputs $x_1,\dots,x_{64}\in\{0,1\}^{128}$ (uniform, resampling repeats)
+and query them, receiving $y_1,\dots,y_{64}$. (2) Compute $A=\bigwedge_i \neg(x_i\oplus y_i)$ (bitwise on 128-bit words);
+bit $j$ of $A$ is 1 iff output bit $j$ equals input bit $j$ on all 64 queries. (3) Output 1 iff $A\neq 0$.
+\textbf{Cost:} 64 queries and fewer than $2^{10}$ word operations, far below $2^{40}$ and $2^{60}$.
+
+\textbf{Case $b=0$.} The inputs are distinct, so the $y_i$ are independent and uniform. For a fixed wire $j$,
+$\Pr[y_{i,j}=x_{i,j}\ \forall i]=2^{-64}$; by the union bound over 128 wires, $p_0\le 128\cdot2^{-64}=2^{-57}$.
+
+\textbf{Case $b=1$.} Call wire $j$ \emph{untouched} if it is the active wire of no gate; then output bit $j$ equals input
+bit $j$ on every input, so $D$ outputs 1. Hence $p_1\ge\Pr[X\ge1]$, where $X$ counts untouched wires. Each gate's active
+wire is uniform on the 128 wires, independently across gates (given $a$, the pair $(b,c)$ is uniform over distinct wires
+other than $a$, so the marginal of $a$ is uniform). So $\mathbb{E}[X]=128(1-\tfrac1{128})^m$ and
+$\mathbb{E}[X^2]=\mathbb{E}[X]+128\cdot127\,(1-\tfrac2{128})^m$. By the second-moment inequality (Cauchy--Schwarz),
+$\Pr[X\ge1]\ge \mathbb{E}[X]^2/\mathbb{E}[X^2]$.
+%%%%%%%%% METHOD %%%%%%%%%
+
+\section{Experiments}
+\label{sec:experiments}
+%%%%%%%%% EXPERIMENTS %%%%%%%%%
+\textbf{Numbers at $m=1500$.} $\ln(127/128)=-0.00784318$, so $(127/128)^{1500}=e^{-11.76477}=7.7737\times10^{-6}$ and
+$\mathbb{E}[X]=9.9503\times10^{-4}$. $\ln(126/128)=-0.01574836$, so $(126/128)^{1500}=e^{-23.62254}=5.5063\times10^{-11}$;
+$16256\cdot5.5063\times10^{-11}=8.9511\times10^{-7}$ and $\mathbb{E}[X^2]=9.9593\times10^{-4}$. Hence
+$\Pr[X\ge1]\ge 9.9008\times10^{-7}/9.9593\times10^{-4}=9.9414\times10^{-4}$ and
+$\mathrm{Adv}_D\ge 9.9414\times10^{-4}-2^{-57}>9.94\times10^{-4}>2^{-10}=9.765625\times10^{-4}$. $\square$
+
+\textbf{Measured sanity check (not part of the proof).} The optional \texttt{rrc\_oracle} run of \texttt{untouched\_wires.py}
+at $m=800$ with 4096 seeds measured advantage $\approx0.21$, consistent with the bound $0.196$ the same formulas give there.
+%%%%%%%%% EXPERIMENTS %%%%%%%%%
+
+\section{Conclusion}
+\label{sec:conclusion}
+%%%%%%%%% CONCLUSION %%%%%%%%%
+The same bound gives $a\approx4.4$ at $m=1000$, $15.6$ at $m=2000$ and $19.0$ at $m=2300$, and stops scoring near
+$m\approx4000$. Beating it requires exploiting wires that \emph{are} written.
+%%%%%%%%% CONCLUSION %%%%%%%%%
+
+%%%%%%%%% REFERENCES %%%%%%%%%
+\bibliography{references}
+\bibliographystyle{iclr2025_conference}
+%%%%%%%%% REFERENCES %%%%%%%%%
+
+\end{document}

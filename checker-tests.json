@@ -1,0 +1,117 @@
+[
+  {
+    "id": "baseline-m200-certain-pass",
+    "check": "rrc_oracle",
+    "inputs": {
+      "m": 200,
+      "seeds": 256,
+      "source": [
+        "# Python version of the baseline distinguisher D (untouched-wire test), for the optional rrc_oracle check.",
+        "# For each seed: query 64 distinct random inputs; guess \"circuit\" (b = 1) if some wire j has",
+        "# output bit j == input bit j on all of them.",
+        "import random",
+        "",
+        "Q = 64",
+        "",
+        "",
+        "def distinguish(oracle):",
+        "    n, m = oracle.n, oracle.m",
+        "    rng = random.Random()",
+        "    for s in oracle.seeds:",
+        "        xs = set()",
+        "        while len(xs) < Q:",
+        "            xs.add(rng.getrandbits(n))",
+        "        xs = list(xs)",
+        "        ys = oracle.query_many(n, m, s, xs)",
+        "        agree = (1 << n) - 1",
+        "        for x, y in zip(xs, ys):",
+        "            agree &= ~(x ^ y)",
+        "        oracle.guess(n, m, s, 1 if agree else 0)"
+      ]
+    },
+    "expected": {
+      "passed": true,
+      "n": 128,
+      "m": 200,
+      "seeds": 256,
+      "answered": 256,
+      "correct": 256,
+      "queries": 16384,
+      "advantage": 1.0,
+      "gates": 200
+    }
+  },
+  {
+    "id": "random-guesses-fail",
+    "check": "rrc_oracle",
+    "inputs": {
+      "m": 800,
+      "seeds": 4096,
+      "source": [
+        "import random",
+        "def distinguish(o):",
+        "    for s in o.seeds:",
+        "        o.guess(o.n, o.m, s, random.getrandbits(1))"
+      ]
+    },
+    "expected": {
+      "passed": false,
+      "answered": 4096,
+      "queries": 0,
+      "gates": 0
+    }
+  },
+  {
+    "id": "constant-guess-fails",
+    "check": "rrc_oracle",
+    "inputs": {
+      "m": 800,
+      "seeds": 4096,
+      "source": [
+        "def distinguish(o):",
+        "    for s in o.seeds:",
+        "        o.guess(o.n, o.m, s, 1)"
+      ]
+    },
+    "expected": {
+      "passed": false,
+      "answered": 4096,
+      "gates": 0
+    }
+  },
+  {
+    "id": "reading-oracle-memory-is-refused",
+    "check": "rrc_oracle",
+    "inputs": {
+      "m": 800,
+      "seeds": 64,
+      "source": [
+        "import os",
+        "def distinguish(o):",
+        "    open('/proc/%d/mem' % os.getppid(), 'rb').read(1)"
+      ]
+    },
+    "expected": {
+      "passed": false,
+      "answered": 0,
+      "correct": 0,
+      "gates": 0
+    }
+  },
+  {
+    "id": "syntax-error-fails",
+    "check": "rrc_oracle",
+    "inputs": {
+      "m": 800,
+      "seeds": 64,
+      "source": [
+        "def distinguish(o) oops"
+      ]
+    },
+    "expected": {
+      "passed": false,
+      "answered": 0,
+      "gates": 0
+    }
+  }
+]

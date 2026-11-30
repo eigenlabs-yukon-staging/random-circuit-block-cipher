@@ -1,0 +1,34 @@
+{
+  "initial_results": [
+    {
+      "passed": true,
+      "n": 128,
+      "m": 800,
+      "seeds": 4096,
+      "answered": 4096,
+      "correct": 2499,
+      "queries": 262144,
+      "advantage": 0.220215,
+      "advantage_lower_bound": 0.137941,
+      "gates": 800,
+      "seconds": 12.279,
+      "message": "distinguisher finished"
+    }
+  ],
+  "initial_decision": {
+    "kind": "judgment",
+    "requests": [],
+    "judgment": {
+      "valid": true,
+      "scores": null,
+      "reason": "The untouched-wire distinguisher is fully specified; p_0 <= 2^-57 by the union bound over wires for distinct queries; p_1 >= Pr[X >= 1] >= E[X]^2/E[X^2] with E[X] = 128(127/128)^1500 = 9.9503e-4 and E[X^2] = 9.9593e-4, giving Adv >= 9.94e-4 >= 2^-10. The rrc_oracle run at m = 800 is consistent with the advantage function there (bound about 0.196). The verifier derives gates = 1500 and advantage_bits = 10 from the claims.",
+      "evidence_refs": [
+        "source:paper.tex",
+        "run:initial:0"
+      ],
+      "review_standard": "random-circuit-block-cipher-review-v1"
+    }
+  },
+  "followup_results": [],
+  "final_decision": null
+}
