@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Baseline: untouched-wire distinguisher, m = 1500, Adv >= 2^-10",
+  "title": "Few-writes parity distinguisher, m = 4614, Adv >= 2^-40",
   "claims": [
     {
-      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 1500 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the untouched-wire distinguisher D specified in paper.tex makes exactly 64 fixed queries, runs in at most 300 word operations in the worst case (fewer than 2^60), and has Adv_D(128, 1500) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-10. Declared gates: m = 1500.",
+      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 4614 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the few-writes parity distinguisher D specified in paper.tex makes exactly 4096 = 2^12 queries (uniformly random, non-adaptive), runs in at most 2^21 elementary operations in the worst case (fewer than 2^60), and has Adv_D(128, 4614) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-40. Declared gates: m = 4614.",
       "score": {
-        "numerator": "1500",
+        "numerator": "4614",
         "denominator": "1"
       },
       "evidence": [
@@ -13,9 +13,9 @@
       ]
     },
     {
-      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 1500 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the untouched-wire distinguisher D specified in paper.tex makes exactly 64 fixed queries, runs in at most 300 word operations in the worst case (fewer than 2^60), and has Adv_D(128, 1500) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-10. Declared advantage bits: a = 10.",
+      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 4614 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the few-writes parity distinguisher D specified in paper.tex makes exactly 4096 = 2^12 queries (uniformly random, non-adaptive), runs in at most 2^21 elementary operations in the worst case (fewer than 2^60), and has Adv_D(128, 4614) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-40. Declared advantage bits: a = 40.",
       "score": {
-        "numerator": "10",
+        "numerator": "40",
         "denominator": "1"
       },
       "evidence": [
@@ -28,24 +28,38 @@
     {
       "check": "rrc_oracle",
       "inputs": {
-        "m": 800,
-        "seeds": 4096,
+        "m": 1000,
+        "seeds": 1024,
         "source": [
-          "# Python version of the baseline distinguisher D (untouched-wire test), for the optional rrc_oracle check.",
-          "# For each seed: query the 64 fixed inputs 0..63; guess \"circuit\" (b = 1) if some wire j has",
-          "# output bit j == input bit j on all of them.",
-          "Q = 64",
+          "# Python version of D (few-writes parity test), for the optional rrc_oracle check.",
+          "# For each seed: query N = 4096 independent uniform 128-bit inputs; for every wire j count",
+          "# c_j = #{i : bit j of (x_i XOR y_i) = 1}; guess \"circuit\" (b = 1) iff |c_j - N/2| >= N/8 for some j.",
+          "import random",
+          "N = 4096",
+          "LO, HI = N // 2 - N // 8, N // 2 + N // 8",
+          "",
+          "",
+          "def column_counts(zs):",
+          "    data = b\"\".join(z.to_bytes(16, \"little\") for z in zs)",
+          "    counts = [0] * 128",
+          "    for pos in range(16):",
+          "        hist = [0] * 256",
+          "        for v in data[pos::16]:",
+          "            hist[v] += 1",
+          "        for bit in range(8):",
+          "            counts[8 * pos + bit] = sum(h for v, h in enumerate(hist) if (v >> bit) & 1)",
+          "    return counts",
           "",
           "",
           "def distinguish(oracle):",
           "    n, m = oracle.n, oracle.m",
-          "    xs = list(range(Q))",
+          "    rng = random.SystemRandom()",
           "    for s in oracle.seeds:",
+          "        xs = [rng.getrandbits(128) for _ in range(N)]",
           "        ys = oracle.query_many(n, m, s, xs)",
-          "        agree = (1 << n) - 1",
-          "        for x, y in zip(xs, ys):",
-          "            agree &= ~(x ^ y)",
-          "        oracle.guess(n, m, s, 1 if agree else 0)"
+          "        counts = column_counts([x ^ y for x, y in zip(xs, ys)])",
+          "        hit = any(c <= LO or c >= HI for c in counts)",
+          "        oracle.guess(n, m, s, 1 if hit else 0)"
         ]
       }
     }
