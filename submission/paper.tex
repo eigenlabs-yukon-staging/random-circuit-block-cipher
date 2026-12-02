@@ -8,9 +8,9 @@
 \usepackage{url}
 
 %%%%%%%%% TITLE - PLEASE UPDATE TITLE HERE
-\title{An Untouched-Wire Distinguisher for 1500-Gate Random Reversible Circuits}
+\title{Rarely Written Wires Give Advantage One Eighth at 1170 Gates}
 
-\author{Random-Circuit Block Cipher baseline}
+\author{Random-Circuit Block Cipher submission}
 
 \begin{document}
 
@@ -18,69 +18,67 @@
 
 \begin{abstract}
 %%%%%%%%% ABSTRACT %%%%%%%%%
-Claim: $\mathrm{Adv}_D(128,1500)\ge 2^{-10}$, i.e.\ the point $(m,a)=(1500,10)$, with 64 fixed queries and at most 300 word
-operations. $D$ guesses ``circuit'' when some output bit copies the same input bit on every query,
-which happens when a wire is never the active wire of any of the $m$ gate-57 gates.
+Claim: $\mathrm{Adv}_D(128,1170)\ge 2^{-3}$, i.e.\ $(m,a)=(1170,3)$, with exactly $2^{20}$ queries and at most $2^{29}$ operations.
+$D$ queries $2^{20}$ random inputs and outputs 1 iff for some wire $j$ the number of queries with output bit $j\ne$ input bit $j$ differs from $2^{19}$ by at least $2^{17}$.
 %%%%%%%%% ABSTRACT %%%%%%%%%
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 %%%%%%%%% INTRODUCTION %%%%%%%%%
-A gate-57 gate on wires $(a,b,c)$ sets $w_a \leftarrow w_a \oplus (w_b \vee \neg w_c)$; only the active wire $a$ changes.
-In the game of \texttt{rules.md}, the challenger answers queries with a random $m$-gate circuit $C$ ($b=1$) or a random
-function $F$ ($b=0$); $\mathrm{Adv}_D=\Pr[D\to1\mid b=1]-\Pr[D\to1\mid b=0]$. We exploit wires that no gate ever writes.
+A gate $(a,b,c)$ with distinct uniform wires sets $w_a\leftarrow w_a\oplus g(w_b,w_c)$, $g(u,v)=u\vee\neg v=1-h(u,v)$, $h(u,v)=[u=0,v=1]$.
+$\mathrm{Adv}_D=p_1-p_0$ with $p_\beta=\Pr[D\to1\mid b=\beta]$. A wire written at most once by an $m$-gate circuit keeps a parity bias of absolute value $\ge\frac12$, and for $m=1170$ such a wire exists with probability $>\frac18$.
 %%%%%%%%% INTRODUCTION %%%%%%%%%
 
 \section{Related Work}
 \label{sec:related_work}
 %%%%%%%%% RELATED WORK %%%%%%%%%
-\citet{gowers1996} conjectured that random reversible circuits are pseudorandom permutations; the Local Mixing Project
-poses this game. Our test is the coupon-collector obstruction: fewer than about $n\ln n$ gates leave some wire unwritten.
+Random reversible circuits as pseudorandom permutations were studied by \citet{gowers1996}.
 %%%%%%%%% RELATED WORK %%%%%%%%%
 
 \section{Methodology}
 \label{sec:method}
 %%%%%%%%% METHOD %%%%%%%%%
-\textbf{Distinguisher $D$.} (1) Query the 64 fixed, distinct inputs $x_i=i-1$ ($i=1,\dots,64$, as 128-bit integers;
-$D$ uses no randomness), receiving $y_1,\dots,y_{64}$. (2) Compute $A=\bigwedge_i \neg(x_i\oplus y_i)$ (bitwise on 128-bit words);
-bit $j$ of $A$ is 1 iff output bit $j$ equals input bit $j$ on all 64 queries. (3) Output 1 iff $A\neq 0$.
-\textbf{Cost (worst case):} exactly 64 queries and at most 300 operations on 128-bit words (64 XORs, 64 NOTs, 64 ANDs, one zero test, and 64 writes of the inputs), far below $2^{40}$ and $2^{60}$.
+\textbf{Distinguisher $D$.} $N=2^{20}$. (1) With its own coins $D$ draws $x_1,\dots,x_N$ i.i.d.\ uniform in $\{0,1\}^{128}$, queries them (non-adaptively) and receives $y_1,\dots,y_N$.
+(2) For each wire $j\in[128]$ it computes $c_j=\#\{i:(x_i\oplus y_i)_j=1\}$. (3) It outputs 1 iff some $j$ has $|c_j-2^{19}|\ge2^{17}$.
+\textbf{Cost.} Exactly $2^{20}$ queries; per query one random 128-bit word, one XOR and 128 bit tests and counter increments, then 256 comparisons: at most $2^{20}\cdot258+256<2^{29}$ operations.
 
-\textbf{Case $b=0$.} The inputs are distinct and fixed, so the $y_i$ are independent and uniform. For a fixed wire $j$,
-$\Pr[y_{i,j}=x_{i,j}\ \forall i]=2^{-64}$; by the union bound over 128 wires, $p_0\le 128\cdot2^{-64}=2^{-57}$.
+\textbf{Case $b=0$.} Two queries coincide with probability $\le\binom N22^{-128}<2^{-89}$. Otherwise the $y_i$ are i.i.d.\ uniform and independent of the $x_i$, so for each $j$ the bits $(x_i\oplus y_i)_j$ are i.i.d.\ fair, and Hoeffding gives
+$\Pr[|c_j-N/2|\ge2^{17}]\le2e^{-2\cdot2^{34}/N}=2e^{-32768}$. Hence $p_0\le2^{-89}+256e^{-32768}$.
 
-\textbf{Case $b=1$.} Call wire $j$ \emph{untouched} if it is the active wire of no gate; then output bit $j$ equals input
-bit $j$ on every input, so $D$ outputs 1. Hence $p_1\ge\Pr[X\ge1]$, where $X$ counts untouched wires. Each gate's active
-wire is uniform on the 128 wires, independently across gates (given $a$, the pair $(b,c)$ is uniform over distinct wires
-other than $a$, so the marginal of $a$ is uniform). So $\mathbb{E}[X]=128(1-\tfrac1{128})^m$ and
-$\mathbb{E}[X^2]=\mathbb{E}[X]+128\cdot127\,(1-\tfrac2{128})^m$. By the second-moment inequality (Cauchy--Schwarz),
-$\Pr[X\ge1]\ge \mathbb{E}[X]^2/\mathbb{E}[X^2]$.
+\textbf{Case $b=1$: biased wires.} For a fixed circuit $C$ let $\beta_j(C)=\mathbb{E}_x[(-1)^{x_j\oplus C(x)_j}]$. Given $C$, the bits $(x_i\oplus y_i)_j$ are i.i.d.\ with mean $(1-\beta_j)/2$, so $\mathbb{E}c_j-N/2=-N\beta_j/2$.
+If $|\beta_j|\ge\frac12$ then $|\mathbb{E}c_j-N/2|\ge2^{18}$ and, by Hoeffding, $\Pr[|c_j-2^{19}|<2^{17}]\le e^{-2(2^{17})^2/N}=e^{-32768}$.
+Let $K_j$ be the number of gates with target $a_t=j$.
+
+\textbf{Lemma 1.} For every circuit $C$ with $K_j\le1$: $\beta_j(C)=1$ if $K_j=0$ and $\beta_j(C)=-\frac12$ if $K_j=1$.
+\emph{Proof.} If $K_j=0$, wire $j$ is never changed, so $C(x)_j=x_j$. If $K_j=1$, let $t$ be the gate with $a_t=j$ and $R=R(x)$ the state just before gate $t$. Wire $j$ is unchanged before and after $t$, so $R_j=x_j$ and
+$C(x)_j=x_j\oplus g(R_{b_t},R_{c_t})$, i.e.\ $(-1)^{x_j\oplus C(x)_j}=(-1)^{1-h(R_{b_t},R_{c_t})}=2h(R_{b_t},R_{c_t})-1$. The first $t-1$ gates form a bijection of $\{0,1\}^{128}$, so $R$ is uniform when $x$ is; as $b_t\ne c_t$,
+$\Pr_x[R_{b_t}=0,R_{c_t}=1]=\frac14$ and $\beta_j=2\cdot\frac14-1=-\frac12$. $\square$
+
+\textbf{Lemma 2 (Bonferroni).} Let $E_j=\{K_j\le1\}$. The targets $a_1,\dots,a_m$ are i.i.d.\ uniform on $[128]$. For a set $J$ of $r$ wires, $\{E_j\ \forall j\in J\}$ means that some $i\le r$ of these wires are hit exactly once, at distinct gates, and every other gate has its target outside $J$; so
+$P_r:=\Pr[\bigcap_{j\in J}E_j]=\sum_{i=0}^r\binom ri\frac{m^{\underline i}}{128^i}\big(\frac{128-r}{128}\big)^{m-i}$, with $m^{\underline i}=m(m-1)\cdots(m-i+1)$, independent of $J$ by symmetry.
+With $S_r=\binom{128}rP_r$, the Bonferroni inequality (inclusion--exclusion truncated after an even number of terms) gives $\Pr[\bigcup_jE_j]\ge S_1-S_2+S_3-S_4$.
+
+\textbf{Assembly.} On $\bigcup_jE_j$ there is a wire with $|\beta_j|\ge\frac12$ (Lemma 1), and $D$ then outputs 1 except with probability $\le e^{-32768}$. So
+$p_1\ge\Pr[\bigcup_jE_j](1-e^{-32768})$ and $\mathrm{Adv}_D\ge S_1-S_2+S_3-S_4-257e^{-32768}-2^{-89}$.
 %%%%%%%%% METHOD %%%%%%%%%
 
 \section{Experiments}
 \label{sec:experiments}
 %%%%%%%%% EXPERIMENTS %%%%%%%%%
-\textbf{Numbers at $m=1500$ (directed bounds).} $f(\mu,\nu)=\mu^2/(\mu+\nu)$ is increasing in $\mu>0$ and decreasing in
-$\nu\ge0$, where $\mu=\mathbb{E}[X]$ and $\nu=128\cdot127\,(126/128)^{m}$, so a lower bound on $\mu$ and an upper bound on $\nu$ suffice.
-(i) $1500\ln(127/128)\ge-11.76477$, hence $(127/128)^{1500}\ge e^{-11.76477}\ge7.7736\times10^{-6}$ and
-$\mu\ge128\cdot7.7736\times10^{-6}=9.950208\times10^{-4}\ge9.9502\times10^{-4}$.
-(ii) $1500\ln(126/128)\le-23.62253$, hence $(126/128)^{1500}\le e^{-23.62253}\le5.5064\times10^{-11}$ and
-$\nu\le16256\cdot5.5064\times10^{-11}=8.95120384\times10^{-7}\le8.9513\times10^{-7}$.
-(iii) $\Pr[X\ge1]\ge f(9.9502\times10^{-4},\,8.9513\times10^{-7})=\dfrac{9.900648004\times10^{-7}}{9.9591513\times10^{-4}}\ge9.941\times10^{-4}$,
-because $9.941\times10^{-4}\cdot9.9591513\times10^{-4}=9.90039230733\times10^{-7}\le9.900648004\times10^{-7}$ (all products exact).
-(iv) $\mathrm{Adv}_D=p_1-p_0\ge9.941\times10^{-4}-2^{-57}>9.94\times10^{-4}>2^{-10}=9.765625\times10^{-4}$. $\square$
-
-\textbf{Measured sanity check (not part of the proof).} The optional \texttt{rrc\_oracle} run of \texttt{untouched\_wires.py}
-at $m=800$ with 4096 seeds measured advantage about $0.94$, above the lower bound $0.196$ that the same formulas give at $m=800$. That is
-consistent, since the bound counts only untouched wires, and the low-weight inputs $0,\dots,63$ also leave other output bits constant.
+{\small \textbf{Numbers at $m=1170$ (rounding directed; powers $((128-r)/128)^{m-i}$ rounded down for odd $r$, up for even $r$).}
+$S_1=128\,(1\cdot1.034401\times10^{-4}+9.140625\cdot1.042546\times10^{-4})\ge0.135218$\\
+$S_2=8128\,(1\cdot9.951151\times10^{-9}+18.28125\cdot1.010911\times10^{-8}+83.4796142578125\cdot1.026957\times10^{-8})\le0.00855113$\\
+$S_3=341376\,(1\cdot8.893049\times10^{-13}+27.421875\cdot9.106483\times10^{-13}+250.4388427734375\cdot9.325038\times10^{-13}+761.7514801025390625\cdot9.548839\times10^{-13})\ge0.000336863$\\
+$S_4=10668000\,(1\cdot7.374069\times10^{-17}+36.5625\cdot7.611942\times10^{-17}+500.877685546875\cdot7.857488\times10^{-17}+3047.00592041015625\cdot8.110956\times10^{-17}+6945.03107249736785888671875\cdot8.372599\times10^{-17})\le0.00000929006$.\\
+Hence $\Pr[\bigcup_jE_j]\ge0.135218-0.00855113+0.000336863-0.00000929006=0.12699444294$ and $\mathrm{Adv}_D\ge0.12699444294-257e^{-32768}-2^{-89}>0.125=2^{-3}$.
+\par}
 %%%%%%%%% EXPERIMENTS %%%%%%%%%
 
 \section{Conclusion}
 \label{sec:conclusion}
 %%%%%%%%% CONCLUSION %%%%%%%%%
-The same bound gives $a\approx4.4$ at $m=1000$, $15.6$ at $m=2000$ and $19.0$ at $m=2300$, and stops scoring near
-$m\approx4000$. Beating it requires exploiting wires that \emph{are} written.
+Wires written at most once already give advantage $\frac18$ against 1170-gate random circuits with $2^{20}$ queries.
 %%%%%%%%% CONCLUSION %%%%%%%%%
 
 %%%%%%%%% REFERENCES %%%%%%%%%
