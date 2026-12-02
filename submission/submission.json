@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Baseline: untouched-wire distinguisher, m = 1500, Adv >= 2^-10",
+  "title": "Weight Densities Reach 6670 Gates at 38 Advantage Bits",
   "claims": [
     {
-      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 1500 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the untouched-wire distinguisher D specified in paper.tex makes exactly 64 fixed queries, runs in at most 300 word operations in the worst case (fewer than 2^60), and has Adv_D(128, 1500) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-10. Declared gates: m = 1500.",
+      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 6670 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the per-wire parity-count distinguisher D specified in paper.tex makes exactly 2^40 queries (uniformly random, non-adaptive), runs in at most 2^49 elementary operations in the worst case (fewer than 2^60), and has Adv_D(128, 6670) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-38. Declared gates: m = 6670.",
       "score": {
-        "numerator": "1500",
+        "numerator": "6670",
         "denominator": "1"
       },
       "evidence": [
@@ -13,9 +13,9 @@
       ]
     },
     {
-      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 1500 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the untouched-wire distinguisher D specified in paper.tex makes exactly 64 fixed queries, runs in at most 300 word operations in the worst case (fewer than 2^60), and has Adv_D(128, 1500) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-10. Declared advantage bits: a = 10.",
+      "statement": "For the Random-Circuit Block Cipher security game G(n, m) at n = 128 wires and exactly m = 6670 gate-57 gates (wires a, b, c distinct and uniform per gate), with H, the PRG and F ideal, the per-wire parity-count distinguisher D specified in paper.tex makes exactly 2^40 queries (uniformly random, non-adaptive), runs in at most 2^49 elementary operations in the worst case (fewer than 2^60), and has Adv_D(128, 6670) = Pr[D -> 1 | b = 1] - Pr[D -> 1 | b = 0] >= 2^-38. Declared advantage bits: a = 38.",
       "score": {
-        "numerator": "10",
+        "numerator": "38",
         "denominator": "1"
       },
       "evidence": [
@@ -24,30 +24,5 @@
     }
   ],
   "experiments": [],
-  "checks": [
-    {
-      "check": "rrc_oracle",
-      "inputs": {
-        "m": 800,
-        "seeds": 4096,
-        "source": [
-          "# Python version of the baseline distinguisher D (untouched-wire test), for the optional rrc_oracle check.",
-          "# For each seed: query the 64 fixed inputs 0..63; guess \"circuit\" (b = 1) if some wire j has",
-          "# output bit j == input bit j on all of them.",
-          "Q = 64",
-          "",
-          "",
-          "def distinguish(oracle):",
-          "    n, m = oracle.n, oracle.m",
-          "    xs = list(range(Q))",
-          "    for s in oracle.seeds:",
-          "        ys = oracle.query_many(n, m, s, xs)",
-          "        agree = (1 << n) - 1",
-          "        for x, y in zip(xs, ys):",
-          "            agree &= ~(x ^ y)",
-          "        oracle.guess(n, m, s, 1 if agree else 0)"
-        ]
-      }
-    }
-  ]
+  "checks": []
 }
